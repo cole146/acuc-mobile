@@ -1,21 +1,45 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 rules for the ACUC Jobs release build.
+# R8 shrinks and obfuscates the release, and writes a mapping file
+# (app/build/outputs/mapping/release/mapping.txt). The Android release workflow
+# uploads that file with the bundle, so crash reports in Play Console show real
+# class names and line numbers.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep line numbers in crash reports, but hide the source file names.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Capacitor finds plugins and their methods by name at runtime (reflection),
+# so every plugin class and its @PluginMethod / @PermissionCallback /
+# @ActivityCallback methods must keep their names.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep @com.getcapacitor.NativePlugin class * { *; }
+-keep public class * extends com.getcapacitor.Plugin { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod public <methods>;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Methods the web page calls through a JavaScript bridge.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# The app's own native code (MainActivity, FastStart, PageLoader, the
+# biometric and secure-storage plugins) and the Cordova compatibility layer.
+-keep class jobs.acuc.app.** { *; }
+-keep class org.apache.cordova.** { *; }
+
+# Capacitor plugins from npm (official, Firebase, community file opener).
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class io.capawesome.** { *; }
+-keep class com.capacitorjs.community.** { *; }
+-keep class com.ahm.capacitor.** { *; }
+
+# Firebase / Google sign-in models read by reflection.
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+-dontwarn com.google.android.gms.**
+-dontwarn org.apache.cordova.**

@@ -83,6 +83,14 @@ jobs:
             ./gradlew --no-daemon bundleRelease -PacucVersionCode=$CODE -PacucVersionName="$VERSION" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
             cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/dist/ACUC-Jobs-$VERSION-$CODE-unsigned.aab"
           fi
+          # R8 deobfuscation file for Play Console (Upload it on the bundle's page in
+          # App bundle explorer if you upload the .aab by hand).
+          MAP=app/build/outputs/mapping/release/mapping.txt
+          if [ -f "$MAP" ]; then
+            cp "$MAP" "$GITHUB_WORKSPACE/dist/ACUC-Jobs-$VERSION-$CODE-mapping.txt"
+          else
+            echo "::warning::No R8 mapping file was produced (is minifyEnabled on?)"
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"; echo "CODE=$CODE" >> "$GITHUB_ENV"
 
       - name: Check the signature
@@ -111,6 +119,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: jobs.acuc.app
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
           track: internal
           status: completed
 
