@@ -43,3 +43,13 @@
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 -dontwarn org.apache.cordova.**
+
+# Encrypted key store (androidx.security-crypto uses Google Tink). Tink refers
+# to compile-time-only annotations that are not shipped with the app, and it
+# reads its protobuf key classes by reflection, so keep it whole.
+-keep class com.google.crypto.tink.** { *; }
+-keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn com.google.j2objc.annotations.**
+-dontwarn org.checkerframework.**
