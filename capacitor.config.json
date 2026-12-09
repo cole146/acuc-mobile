@@ -26,7 +26,21 @@
     "backgroundColor": "#FFFFFF",
     "allowMixedContent": false,
     "captureInput": false,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "includePlugins": [
+      "@capacitor-community/file-opener",
+      "@capacitor-firebase/authentication",
+      "@capacitor-firebase/messaging",
+      "@capacitor/app",
+      "@capacitor/browser",
+      "@capacitor/device",
+      "@capacitor/filesystem",
+      "@capacitor/haptics",
+      "@capacitor/preferences",
+      "@capacitor/share",
+      "@capacitor/splash-screen",
+      "capacitor-native-settings"
+    ]
   },
   "plugins": {
     "SplashScreen": {
@@ -45,8 +59,7 @@
     },
     "StatusBar": {
       "overlaysWebView": false,
-      "style": "LIGHT",
-      "backgroundColor": "#FFFFFF"
+      "style": "LIGHT"
     },
     "FirebaseMessaging": {
       "presentationOptions": [

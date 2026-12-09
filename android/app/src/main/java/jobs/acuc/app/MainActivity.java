@@ -20,6 +20,8 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import java.util.HashSet;
 import java.util.Set;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -40,6 +42,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SecureStoragePlugin.class);
         fastStart = new FastStart(this);
         pageLoader = new PageLoader(this);
+        // Edge-to-edge the supported way on every Android version (Android 15+ does it anyway):
+        // transparent bars over the white window, dark icons. Replaces the deprecated
+        // Window.setStatusBarColor / setNavigationBarColor calls.
+        EdgeToEdge.enable(this,
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT));
         super.onCreate(savedInstanceState);
         if (bridge != null) {
             bridge.setWebViewClient(new AcucWebViewClient(bridge, this));
@@ -87,21 +95,15 @@ public class MainActivity extends BridgeActivity {
     /**
      * The app always draws the website BETWEEN the status bar and the navigation bar,
      * never underneath them (Android 15+ would otherwise draw the page edge-to-edge,
-     * hiding headers under the clock and battery icons). The bars sit on solid white.
+     * hiding headers under the clock and battery icons). The bars are transparent over the
+     * white window, so they look solid white.
      */
     private void keepPagesBelowSystemBars() {
         android.view.Window w = getWindow();
         w.setBackgroundDrawable(new ColorDrawable(Color.WHITE));
         View decor = w.getDecorView();
         decor.setBackgroundColor(Color.WHITE);
-        try {
-            w.setStatusBarColor(Color.WHITE);
-            w.setNavigationBarColor(Color.WHITE);
-            if (Build.VERSION.SDK_INT >= 29) {
-                w.setStatusBarContrastEnforced(false);
-                w.setNavigationBarContrastEnforced(false);
-            }
-        } catch (Exception ignored) {}
+        // The bars are transparent (EdgeToEdge in onCreate); the white window shows through them.
         WindowInsetsControllerCompat barsCtl = WindowCompat.getInsetsController(w, decor);
         barsCtl.setAppearanceLightStatusBars(true);
         barsCtl.setAppearanceLightNavigationBars(true);

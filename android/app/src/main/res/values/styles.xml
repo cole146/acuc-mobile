@@ -9,15 +9,15 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
-    <!-- The app is one white surface: white status bar and navigation bar with dark icons,
-         exactly the colour of the ACUC header, so the page and the bars read as one screen. -->
+    <!-- The app is one white surface: the window behind the (transparent) status and navigation
+         bars is white and their icons are dark, so the page and the bars read as one screen.
+         Bar colours are set in MainActivity (EdgeToEdge), not here: android:statusBarColor and
+         android:navigationBarColor are deprecated from Android 15. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
         <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:statusBarColor">@android:color/white</item>
-        <item name="android:navigationBarColor">@android:color/white</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
