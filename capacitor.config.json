@@ -1,6 +1,6 @@
 {
   "appId": "jobs.acuc.app",
-  "appName": "ACUC Jobs",
+  "appName": "ACUC",
   "webDir": "www",
   "appendUserAgent": "ACUCApp/1.2.0",
   "backgroundColor": "#FFFFFF",
