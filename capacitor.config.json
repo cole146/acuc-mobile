@@ -39,7 +39,8 @@
       "@capacitor/preferences",
       "@capacitor/share",
       "@capacitor/splash-screen",
-      "capacitor-native-settings"
+      "capacitor-native-settings",
+      "@capacitor-community/text-to-speech"
     ]
   },
   "plugins": {

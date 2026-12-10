@@ -20,8 +20,8 @@ dependencies {
     implementation project(':capacitor-preferences')
     implementation project(':capacitor-share')
     implementation project(':capacitor-splash-screen')
-    implementation project(':capacitor-status-bar')
     implementation project(':capacitor-native-settings')
+    implementation project(':capacitor-community-text-to-speech')
 
 }
 
