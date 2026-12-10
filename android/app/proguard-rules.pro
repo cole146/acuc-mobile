@@ -53,3 +53,9 @@
 -dontwarn javax.annotation.**
 -dontwarn com.google.j2objc.annotations.**
 -dontwarn org.checkerframework.**
+
+# The Firebase sign-in plugin has optional Facebook / Twitter / Play Games handlers. ACUC uses
+# Google and Apple only, so those SDKs are not in the app; don't fail the build over them.
+-dontwarn com.facebook.**
+-dontwarn com.twitter.sdk.**
+-dontwarn com.google.android.gms.games.**
