@@ -47,7 +47,7 @@ jobs:
 
       - name: Firebase config (optional)
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ] || [ -f firebase/google-services.json ]; then
             bash scripts/configure-firebase.sh
             echo "Firebase: ON (push notifications + Google sign-in)"
           else
