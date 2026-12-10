@@ -78,6 +78,13 @@ final class FastStart {
         Uri u = req.getUrl();
         if (u == null || !isAcucHost(u.getHost()) || u.getQueryParameter("acuc_app_launch") == null) return null;
         launched = true;
+        // Opened by an acuc.jobs link (for example the Google sign-in hand-back): open that link
+        // straight away, so the sign-in page is never shown on the way to the profile.
+        if (startLink != null) {
+            String link = startLink;
+            startLink = null;
+            return redirectTo(link);
+        }
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int n = sp.getInt("launches", 0) + 1;
         sp.edit().putInt("launches", n).apply();
@@ -87,8 +94,19 @@ final class FastStart {
             learnNext = true;
             return null;
         }
+        return redirectTo(home);
+    }
+
+    /** An acuc.jobs link the app was opened with; used once, by the first launch page. */
+    String startLink;
+
+    void setStartLink(Uri u) {
+        if (u != null && "https".equals(u.getScheme()) && isAcucHost(u.getHost())) startLink = u.toString();
+    }
+
+    private WebResourceResponse redirectTo(String url) {
         String html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-                + "<style>html,body{margin:0;background:#fff}</style><script>location.replace(" + jsString(home) + ");</script>";
+                + "<style>html,body{margin:0;background:#fff}</style><script>location.replace(" + jsString(url) + ");</script>";
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-store");
         return new WebResourceResponse("text/html", "utf-8", 200, "OK", h, new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
