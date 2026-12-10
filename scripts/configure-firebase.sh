@@ -4,7 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ -n "${GOOGLE_SERVICES_JSON_B64:-}" ]; then
+if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+  printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+elif [ -n "${GOOGLE_SERVICES_JSON_B64:-}" ]; then
   echo "$GOOGLE_SERVICES_JSON_B64" | base64 --decode > android/app/google-services.json
 elif [ -f firebase/google-services.json ]; then
   cp firebase/google-services.json android/app/google-services.json
