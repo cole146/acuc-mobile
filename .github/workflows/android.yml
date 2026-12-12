@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_B64 != '' || secrets.ACUC_SIGNING_BUNDLE != '' }}
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
       GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -62,7 +62,19 @@ jobs:
         if: env.HAS_KEY == 'true'
         env:
           KS64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-        run: printf '%s' "$KS64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/acuc-upload.jks"
+          BUNDLE: ${{ secrets.ACUC_SIGNING_BUNDLE }}
+        run: |
+          # ACUC_SIGNING_BUNDLE (one secret) = 4 lines: key alias, keystore password, key password, keystore in base64.
+          if [ -n "$BUNDLE" ]; then
+            printf '%s\n' "$BUNDLE" | tr -d '\r' > "$RUNNER_TEMP/b.txt"
+            A=$(sed -n 1p "$RUNNER_TEMP/b.txt"); SP=$(sed -n 2p "$RUNNER_TEMP/b.txt"); KP=$(sed -n 3p "$RUNNER_TEMP/b.txt")
+            echo "::add-mask::$SP"; echo "::add-mask::$KP"
+            sed -n '4,$p' "$RUNNER_TEMP/b.txt" | tr -d '\n ' | base64 --decode > "$RUNNER_TEMP/acuc-upload.jks"
+            rm -f "$RUNNER_TEMP/b.txt"
+            { echo "ACUC_KEY_ALIAS_B=$A"; echo "ACUC_KEYSTORE_PASSWORD_B=$SP"; echo "ACUC_KEY_PASSWORD_B=$KP"; } >> "$GITHUB_ENV"
+          else
+            printf '%s' "$KS64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/acuc-upload.jks"
+          fi
 
       - name: Build AAB + APK
         working-directory: android
@@ -72,6 +84,7 @@ jobs:
           ACUC_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ACUC_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          [ -n "$ACUC_KEY_ALIAS_B" ] && export ACUC_KEY_ALIAS="$ACUC_KEY_ALIAS_B" ACUC_KEYSTORE_PASSWORD="$ACUC_KEYSTORE_PASSWORD_B" ACUC_KEY_PASSWORD="$ACUC_KEY_PASSWORD_B"
           VERSION=$(node -p "require('../package.json').version")
           CODE=$((3000 + ${{ github.run_number }}))
           set -o pipefail
