@@ -22,7 +22,14 @@
     </style>
 
 
+    <!-- Launch screen. The splash picture is the WINDOW background only: as android:background it was
+         inherited by every view, so a title bar ("ACUC") with a squashed copy of the logo showed above the
+         pages. No title bar, no action bar; after launch the app switches to AppTheme.NoActionBar. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@android:color/white</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
     </style>
 </resources>

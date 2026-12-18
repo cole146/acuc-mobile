@@ -46,6 +46,8 @@ public class MainActivity extends BridgeActivity {
         // Opened by an acuc.jobs link (cold start): the first page is that link, not the start page.
         if (getIntent() != null && Intent.ACTION_VIEW.equals(getIntent().getAction())) fastStart.setStartLink(getIntent().getData());
         pageLoader = new PageLoader(this);
+        // Leave the launch theme before any view is made: no title bar and no splash picture behind the pages.
+        setTheme(R.style.AppTheme_NoActionBar);
         // Edge-to-edge the supported way on every Android version (Android 15+ does it anyway):
         // transparent bars over the white window, dark icons. Replaces the deprecated
         // Window.setStatusBarColor / setNavigationBarColor calls.
