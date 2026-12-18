@@ -40,6 +40,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SecureStoragePlugin.class);
         fastStart = new FastStart(this);
         pageLoader = new PageLoader(this);
+        // Leave the launch theme before any view is made: no title bar and no splash picture behind the pages.
+        setTheme(R.style.AppTheme_NoActionBar);
         super.onCreate(savedInstanceState);
         if (bridge != null) {
             bridge.setWebViewClient(new AcucWebViewClient(bridge, this));
