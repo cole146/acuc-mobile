@@ -32,6 +32,19 @@
 
   if (!top) return;
 
+  /* ---------- 1b. no ACUC logo or name at the top of the app ----------
+     The website header shows the "A" mark and the ACUC wordmark; inside the app the top row is
+     only back · search · avatar · menu. Injected at document start so the logo never flashes. */
+  try {
+    var noLogo = document.createElement('style');
+    noLogo.id = 'acuc-app-nologo';
+    noLogo.textContent =
+      '.acuc-cvdb-logo-link,.acuc-cvdb-topbar-left .acuc-cvdb-logo,.acuc-cvdb-drawer .acuc-cvdb-drawer-brand,' +
+      '.acuc-cvdb-mobile-drawer-brand,.acuc-cvdb-mobile-drawer-logo{display:none!important}' +
+      '.acuc-cvdb-topbar-left:not(:has(> :not(.acuc-cvdb-logo-link):not(style))){display:none!important}';
+    (document.head || document.documentElement).appendChild(noLogo);
+  } catch (e) {}
+
   /* ---------- 2. the app's own screen layouts ---------- */
   var IC = {
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -119,7 +132,7 @@
     if (kind === 'messages' || kind === 'alerts') {
       return '<div class="ttl" style="--hbg:' + (kind === 'messages' ? '#fff' : '#F4F6FA') + '"><b>' + (kind === 'messages' ? 'Messages' : 'Alerts') + '</b><span class="ic"><i class="sk"></i><i class="sk"></i><i class="sk"></i></span></div>';
     }
-    return '<div class="hd"><span class="bk">' + svg('back', 22) + '</span><i class="sk logo"></i><span class="srch">' + svg('search', 18) + '<span>' + (kind === 'jobs' || kind === 'job' ? 'Search jobs' : kind === 'companies' || kind === 'company' ? 'Search' : 'I’m looking for…') + '</span></span><i class="sk av"></i></div>';
+    return '<div class="hd"><span class="bk">' + svg('back', 22) + '</span><span class="srch">' + svg('search', 18) + '<span>' + (kind === 'jobs' || kind === 'job' ? 'Search jobs' : kind === 'companies' || kind === 'company' ? 'Search' : 'I’m looking for…') + '</span></span><i class="sk av"></i></div>';
   }
   function bodyFor(kind) {
     var h = '', i;
